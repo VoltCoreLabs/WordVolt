@@ -210,6 +210,8 @@ pub enum Key {
     AboutDesc,
     AboutVersion,
     AboutChanges,
+    AboutLanguage,
+    AboutLanguageRestart,
     AboutCheckUpdates,
     AboutUpdateChecking,
     AboutUpToDate,

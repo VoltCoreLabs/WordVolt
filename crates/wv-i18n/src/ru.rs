@@ -133,6 +133,8 @@ pub(crate) fn text(key: Key) -> &'static str {
         }
         Key::AboutVersion => "Версия",
         Key::AboutChanges => "Изменения",
+        Key::AboutLanguage => "Язык",
+        Key::AboutLanguageRestart => "Перезапустите WordVolt, чтобы применить язык",
         Key::AboutCheckUpdates => "Проверить обновления",
         Key::AboutUpdateChecking => "Проверяем обновления…",
         Key::AboutUpToDate => "У вас последняя версия",

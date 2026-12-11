@@ -1,3 +1,4 @@
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use wv_i18n::{Key, t};
 
@@ -89,6 +90,48 @@ pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<A
             )
             .into_any_element(),
     };
+    let chosen_lang = this.pending_lang.unwrap_or(lang);
+    let language = div()
+        .flex()
+        .items_center()
+        .gap(space::sm())
+        .child(
+            div()
+                .w(px(110.))
+                .flex_none()
+                .text_color(muted)
+                .child(t(lang, Key::AboutLanguage)),
+        )
+        .child(
+            button(
+                "about-language-ru",
+                "Русский",
+                if chosen_lang == wv_i18n::Lang::Ru {
+                    ButtonKind::Primary
+                } else {
+                    ButtonKind::Default
+                },
+                cx,
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.choose_language(wv_i18n::Lang::Ru, cx);
+            })),
+        )
+        .child(
+            button(
+                "about-language-en",
+                "English",
+                if chosen_lang == wv_i18n::Lang::En {
+                    ButtonKind::Primary
+                } else {
+                    ButtonKind::Default
+                },
+                cx,
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.choose_language(wv_i18n::Lang::En, cx);
+            })),
+        );
     let card = block(cx)
         .id("about-card")
         .occlude()
@@ -130,6 +173,14 @@ pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<A
                     t(lang, Key::AboutFormatsValue).to_string(),
                 ))
                 .child(line(Key::AboutChanges, RELEASE_NOTES.trim().to_string()))
+                .child(language)
+                .when(this.language_restart_required, |el| {
+                    el.child(
+                        div()
+                            .text_color(muted)
+                            .child(t(lang, Key::AboutLanguageRestart)),
+                    )
+                })
                 .child(update)
                 .child(repo),
         )

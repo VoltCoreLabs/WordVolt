@@ -96,6 +96,8 @@ pub struct MainWindow {
     /// Horizontal scroll of the tab strip.
     pub tab_scroll: ScrollHandle,
     pub lang: Lang,
+    pub language_restart_required: bool,
+    pub pending_lang: Option<Lang>,
     pub applied_title: String,
     pub tab: Tab,
     pub ribbon_open: bool,
@@ -112,10 +114,17 @@ pub struct MainWindow {
 }
 
 impl MainWindow {
+    pub fn choose_language(&mut self, lang: Lang, cx: &mut Context<Self>) {
+        crate::settings::save_lang(lang);
+        self.pending_lang = Some(lang);
+        self.language_restart_required = true;
+        cx.notify();
+    }
+
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let editor = cx.new(EditorView::new);
         Self::observe_doc(&editor, cx);
-        let lang = Lang::default();
+        let lang = crate::settings::load_lang();
         let font_combo = widgets::make_font_combo(lang, cx);
         let size_combo = widgets::make_size_combo(lang, cx);
         let text_color = widgets::make_text_color(lang, cx);
@@ -194,6 +203,8 @@ impl MainWindow {
             tab_menu: None,
             tab_scroll: ScrollHandle::new(),
             lang,
+            language_restart_required: false,
+            pending_lang: None,
             applied_title: String::new(),
             tab: Tab::Home,
             ribbon_open: true,

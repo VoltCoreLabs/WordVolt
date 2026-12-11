@@ -2,6 +2,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use wv_i18n::Lang;
 
 /// User settings stored next to the other per-user app data.
 #[derive(Serialize, Deserialize)]
@@ -14,10 +15,16 @@ struct Settings {
     /// Misspelled words are underlined.
     #[serde(default = "yes")]
     spellcheck: bool,
+    #[serde(default = "russian")]
+    language: String,
 }
 
 fn yes() -> bool {
     true
+}
+
+fn russian() -> String {
+    "ru".into()
 }
 
 impl Default for Settings {
@@ -26,6 +33,7 @@ impl Default for Settings {
             recent_colors: Vec::new(),
             multi_page: true,
             spellcheck: true,
+            language: russian(),
         }
     }
 }
@@ -72,6 +80,25 @@ pub fn load_spellcheck() -> bool {
 pub fn save_spellcheck(on: bool) {
     if let Some(path) = file() {
         let _ = update(&path, |s| s.spellcheck = on);
+    }
+}
+
+pub fn load_lang() -> Lang {
+    file()
+        .map(|p| read(&p).language)
+        .as_deref()
+        .map_or(
+            Lang::Ru,
+            |code| {
+                if code == "en" { Lang::En } else { Lang::Ru }
+            },
+        )
+}
+
+pub fn save_lang(lang: Lang) {
+    if let Some(path) = file() {
+        let code = if lang == Lang::En { "en" } else { "ru" };
+        let _ = update(&path, |s| s.language = code.into());
     }
 }
 
@@ -148,9 +175,11 @@ mod tests {
         assert!(read(&path).recent_colors.is_empty() && read(&path).multi_page);
         update(&path, |s| s.recent_colors = vec![0xFF0000, 0x2563EB]).unwrap();
         update(&path, |s| s.multi_page = false).unwrap();
+        update(&path, |s| s.language = "en".into()).unwrap();
         let now = read(&path);
         assert_eq!(now.recent_colors, vec![0xFF0000, 0x2563EB]);
         assert!(!now.multi_page);
+        assert_eq!(now.language, "en");
         std::fs::write(&path, "not json").unwrap();
         assert!(read(&path).recent_colors.is_empty() && read(&path).multi_page);
         std::fs::remove_dir_all(&dir).unwrap();
