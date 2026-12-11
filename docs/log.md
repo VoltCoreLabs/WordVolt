@@ -138,3 +138,9 @@
 - `feat/vertical-ruler`: `editor/vruler.rs` (геометрия, захват/перетаскивание верхнего и нижнего поля с зажимом, отрисовка; тесты), показ вместе с горизонтальной линейкой, поля меняются через `set_page` раздела с кареткой; `ruler::shown_page` вынесен общим. Дальше: см. plan.md.
 - `feat/markdown-autoformat`: `wv-core/editor/autoformat.rs` — `Editor::autoformat_typed(char)` после набранного символа: маркер блока + пробел → заголовок/список/цитата, закрытые `**`/`*`/`_`/`` ` ``/`~~` → формат без разделителей (дальше текст набирается без него); подключено в `ime.rs` для одиночных символов; 7 тестов. Отмена — по шагам (удаление маркера и стиль отдельно). Дальше: см. plan.md.
 - `feat/stats-dialog`: `wv-core/document/stats.rs` (`TextStats`, `Document::stats/stats_in`, тесты), модальное окно `window/stats_dialog.rs` (по образцу «О программе»), пункт `Command::Stats` в меню «Правка» и в палитре. Ветка идёт поверх `feat/markdown-autoformat`.
+## 2026-12-11
+- Добавлены property-тесты undo/redo для случайных последовательностей Unicode-вставок и разбиения абзацев; пункт отмечен в `plan.md`.
+- Исправлены два предупреждения Clippy в обходе диапазона абзацев при track changes.
+- Проверки: `cargo test --workspace --locked` (108 core, 24 UI и остальные пакеты успешно), `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo fmt --check`.
+- Smoke-run: `cargo run -p wordvolt` открыл приложение и оставался активен 20 секунд; окружение выдало только предупреждение об отсутствующем `/usr/share/omarchy/default/xcompose`.
+- Дальше: исследовать ближайшие незавершённые пункты этапов 1–2.

@@ -69,7 +69,7 @@ wordvolt (bin)
 - [x] (2026-10-17) Position/Selection, навигация по графемам/словам/строкам
 - [x] (2026-10-17) Commands: InsertText, DeleteRange, SplitParagraph, MergeParagraphs, SetCharStyle, SetParaStyle
 - [x] (2026-10-17) Undo/redo со склейкой набора текста
-- [ ] Property-тесты (proptest): undo(redo(x)) == x
+- [x] (2026-12-11) Property-тесты (proptest): случайные последовательности вставки Unicode-текста и разбиения абзацев восстанавливают исходный документ после undo и конечный после redo
 
 ### Этап 2 — Вёрстка (wv-layout)
 - [ ] Шрифты: загрузка системных + встроенный fallback
