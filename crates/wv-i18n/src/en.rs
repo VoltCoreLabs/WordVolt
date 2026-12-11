@@ -133,6 +133,10 @@ pub(crate) fn text(key: Key) -> &'static str {
         }
         Key::AboutVersion => "Version",
         Key::AboutChanges => "Changes",
+        Key::AboutCheckUpdates => "Check for updates",
+        Key::AboutUpdateChecking => "Checking for updates…",
+        Key::AboutUpToDate => "You have the latest version",
+        Key::AboutUpdateAvailable => "Update available",
         Key::AboutStack => "Built with",
         Key::AboutStackValue => "Rust, GPUI, cosmic-text",
         Key::AboutFormats => "Formats",

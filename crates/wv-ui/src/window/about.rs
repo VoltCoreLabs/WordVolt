@@ -2,6 +2,7 @@ use gpui_kit::*;
 use wv_i18n::{Key, t};
 
 use super::state::MainWindow;
+use super::update_check::State as UpdateState;
 use crate::theme::{Theme, radius, space};
 use crate::ui_kit::{ButtonKind, block, button};
 
@@ -54,6 +55,40 @@ pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<A
                 })
                 .child(REPO),
         );
+    let update = match &this.update_state {
+        UpdateState::Idle | UpdateState::Failed => button(
+            "about-check-updates",
+            t(lang, Key::AboutCheckUpdates),
+            ButtonKind::Default,
+            cx,
+        )
+        .on_click(cx.listener(|this, _, window, cx| this.check_updates(window, cx)))
+        .into_any_element(),
+        UpdateState::Checking => div()
+            .text_color(muted)
+            .child(t(lang, Key::AboutUpdateChecking))
+            .into_any_element(),
+        UpdateState::Current => div()
+            .text_color(muted)
+            .child(t(lang, Key::AboutUpToDate))
+            .into_any_element(),
+        UpdateState::Available { tag, url } => div()
+            .flex()
+            .gap(space::md())
+            .child(t(lang, Key::AboutUpdateAvailable))
+            .child(
+                div()
+                    .text_color(accent)
+                    .underline()
+                    .cursor_pointer()
+                    .on_mouse_down(MouseButton::Left, {
+                        let url = url.clone();
+                        move |_, _, cx| cx.open_url(&url)
+                    })
+                    .child(tag.clone()),
+            )
+            .into_any_element(),
+    };
     let card = block(cx)
         .id("about-card")
         .occlude()
@@ -95,6 +130,7 @@ pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<A
                     t(lang, Key::AboutFormatsValue).to_string(),
                 ))
                 .child(line(Key::AboutChanges, RELEASE_NOTES.trim().to_string()))
+                .child(update)
                 .child(repo),
         )
         .child(
