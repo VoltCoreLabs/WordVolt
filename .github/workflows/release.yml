@@ -2,14 +2,11 @@ name: Release
 
 # A tag `vX.Y.Z[-suffix]` builds WordVolt for Windows (installer + portable), macOS and Linux and
 # publishes a GitHub release with the packages (a pre-release when the tag has a suffix).
-# Changes to this file or the installers only build the packages (no release).
+# Pull requests build and upload packages for inspection; only version tags publish a release.
 on:
   push:
     tags: ["v*"]
   pull_request:
-    paths:
-      - ".github/workflows/release.yml"
-      - "installer/**"
 
 env:
   CARGO_TERM_COLOR: always

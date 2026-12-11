@@ -143,4 +143,5 @@
 - Исправлены два предупреждения Clippy в обходе диапазона абзацев при track changes.
 - Проверки: `cargo test --workspace --locked` (108 core, 24 UI и остальные пакеты успешно), `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo fmt --check`.
 - Smoke-run: `cargo run -p wordvolt` открыл приложение и оставался активен 20 секунд; окружение выдало только предупреждение об отсутствующем `/usr/share/omarchy/default/xcompose`.
+- CI усилен по замечанию пользователя: тесты запускаются на Linux/Windows/macOS, а релизные job собирают установочные пакеты на каждом PR без публикации релиза.
 - Дальше: исследовать ближайшие незавершённые пункты этапов 1–2.
