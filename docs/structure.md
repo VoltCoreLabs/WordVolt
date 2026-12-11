@@ -18,6 +18,7 @@ WordVolt/
 ├─ Cargo.toml                [workspace], общие версии зависимостей
 ├─ rust-toolchain.toml
 ├─ .github/workflows/        ci.yml (fmt, clippy, test, матрица 3 ОС)
+├─ scripts/                  утилиты разработки и тесты версии релиза
 ├─ docs/
 │  ├─ structure.md           этот файл
 │  ├─ decisions.md           ADR

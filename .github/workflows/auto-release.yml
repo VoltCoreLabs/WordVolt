@@ -19,28 +19,18 @@ jobs:
         run: |
           git fetch --tags --force
           latest=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)
-          base=${latest#v}
-          [ -n "$latest" ] || base=$(sed -n 's/^version = "\([0-9.]*\)"/\1/p' Cargo.toml | head -1)
-          IFS=. read -r major minor patch <<< "$base"
+          current=$(sed -n 's/^version = "\([0-9.]*\)"/\1/p' Cargo.toml | head -1)
           range="$latest..HEAD"
           [ -n "$latest" ] || range=HEAD
-          level=0
           messages=$(git log --format=%B $range)
-          if grep -Eiq '(^|[[:space:]])#major([[:space:]]|$)' <<< "$messages"; then level=3
-          elif grep -Eiq '(^|[[:space:]])#minor([[:space:]]|$)' <<< "$messages"; then level=2
-          elif grep -Eiq '(^|[[:space:]])#patch([[:space:]]|$)' <<< "$messages"; then level=1
-          fi
-          [ "$level" -gt 0 ] || { echo 'No release marker found'; exit 0; }
-          case $level in
-            3) major=$((major+1)); minor=0; patch=0 ;;
-            2) minor=$((minor+1)); patch=0 ;;
-            1) patch=$((patch+1)) ;;
-          esac
-          version="$major.$minor.$patch"
-          tag="v$version"
+          printf '%s\n' "$messages" | python3 scripts/release_version.py \
+            --current-version "$current" --latest-tag "$latest" \
+            --notes-path assets/release-notes.md --github-output "$GITHUB_OUTPUT"
+          should_release=$(sed -n 's/^should_release=//p' "$GITHUB_OUTPUT" | tail -1)
+          [ "$should_release" = true ] || { echo 'No release marker found'; exit 0; }
+          version=$(sed -n 's/^version=//p' "$GITHUB_OUTPUT" | tail -1)
+          tag=$(sed -n 's/^tag=//p' "$GITHUB_OUTPUT" | tail -1)
           git rev-parse "$tag" >/dev/null 2>&1 && { echo "Tag $tag exists"; exit 1; }
-          printf '%s\n' "$messages" | awk 'NF && !/^#(patch|minor|major)([[:space:]]|$)/ { sub(/^[[:space:]]+/, ""); print "- " $0 }' | awk '!seen[$0]++' > assets/release-notes.md
-          [ -s assets/release-notes.md ] || echo '- Исправления и улучшения' > assets/release-notes.md
           sed -i -E "s/^version = \"[0-9]+\.[0-9]+\.[0-9]+\"/version = \"$version\"/" Cargo.toml
           cargo generate-lockfile
           git config user.name github-actions[bot]

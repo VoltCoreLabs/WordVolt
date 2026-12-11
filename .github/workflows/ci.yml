@@ -13,6 +13,16 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  release-version:
+    name: release version logic
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: python -m unittest discover -s scripts -p 'test_*.py'
+
   check:
     name: fmt, clippy (Windows)
     runs-on: windows-latest
