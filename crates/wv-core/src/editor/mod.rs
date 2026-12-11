@@ -18,6 +18,8 @@ mod table_look;
 mod table_merge;
 
 pub use table_merge::CellSelection;
+#[cfg(test)]
+mod property_tests;
 mod section_ops;
 mod style_def_ops;
 mod table_ops;

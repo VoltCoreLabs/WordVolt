@@ -52,8 +52,15 @@ impl Editor {
             let id = self.new_revision();
             let own = |rev: u32| self.is_own(rev);
             let mut paras = Vec::new();
-            for i in start.para..=end.para {
-                let mut p = self.doc.paragraphs[i].clone();
+            for (i, paragraph) in self
+                .doc
+                .paragraphs
+                .iter()
+                .enumerate()
+                .take(end.para + 1)
+                .skip(start.para)
+            {
+                let mut p = paragraph.clone();
                 let from = if i == start.para { start.offset } else { 0 };
                 let to = if i == end.para { end.offset } else { p.len() };
                 let removed = p.track_delete((from, to), id, &own);
@@ -166,8 +173,14 @@ impl Editor {
     pub fn changes_here(&self) -> Vec<u32> {
         let (s, e) = self.sel.range();
         let mut ids = Vec::new();
-        for i in s.para..=e.para {
-            let p = &self.doc.paragraphs[i];
+        for (i, p) in self
+            .doc
+            .paragraphs
+            .iter()
+            .enumerate()
+            .take(e.para + 1)
+            .skip(s.para)
+        {
             let from = if i == s.para { s.offset } else { 0 };
             let to = if i == e.para { e.offset } else { p.len() };
             let mut pos = 0;
