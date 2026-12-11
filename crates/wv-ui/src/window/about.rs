@@ -6,6 +6,10 @@ use crate::theme::{Theme, radius, space};
 use crate::ui_kit::{ButtonKind, block, button};
 
 const REPO: &str = "https://github.com/VoltCoreLabs/WordVolt";
+const RELEASE_NOTES: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../assets/release-notes.md"
+));
 
 /// The "About" modal: a dimmed backdrop (click closes) with a card about the project.
 pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<AnyElement> {
@@ -90,6 +94,7 @@ pub fn about_dialog(this: &MainWindow, cx: &mut Context<MainWindow>) -> Option<A
                     Key::AboutFormats,
                     t(lang, Key::AboutFormatsValue).to_string(),
                 ))
+                .child(line(Key::AboutChanges, RELEASE_NOTES.trim().to_string()))
                 .child(repo),
         )
         .child(

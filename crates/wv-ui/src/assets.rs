@@ -6,6 +6,7 @@ use gpui_kit::{App, AssetSource, Result, SharedString};
 #[folder = "$CARGO_MANIFEST_DIR/../../assets"]
 #[include = "icons/**"]
 #[include = "fonts/**"]
+#[include = "release-notes.md"]
 struct Embedded;
 
 /// Our assets (Phosphor icons, fonts) with the gpui-kit bundle as fallback

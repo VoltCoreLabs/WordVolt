@@ -132,6 +132,7 @@ pub(crate) fn text(key: Key) -> &'static str {
             "A Word-class text editor in pure Rust: pages, styles, tables, pictures, footnotes, comments."
         }
         Key::AboutVersion => "Version",
+        Key::AboutChanges => "Changes",
         Key::AboutStack => "Built with",
         Key::AboutStackValue => "Rust, GPUI, cosmic-text",
         Key::AboutFormats => "Formats",

@@ -1,0 +1,52 @@
+name: Automatic release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  version:
+    if: github.event.head_commit != null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select release level and publish tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags --force
+          latest=$(git tag -l 'v[0-9]*' --sort=-v:refname | head -1)
+          base=${latest#v}
+          [ -n "$latest" ] || base=$(sed -n 's/^version = "\([0-9.]*\)"/\1/p' Cargo.toml | head -1)
+          IFS=. read -r major minor patch <<< "$base"
+          range="$latest..HEAD"
+          [ -n "$latest" ] || range=HEAD
+          level=0
+          messages=$(git log --format=%B $range)
+          if grep -Eiq '(^|[[:space:]])#major([[:space:]]|$)' <<< "$messages"; then level=3
+          elif grep -Eiq '(^|[[:space:]])#minor([[:space:]]|$)' <<< "$messages"; then level=2
+          elif grep -Eiq '(^|[[:space:]])#patch([[:space:]]|$)' <<< "$messages"; then level=1
+          fi
+          [ "$level" -gt 0 ] || { echo 'No release marker found'; exit 0; }
+          case $level in
+            3) major=$((major+1)); minor=0; patch=0 ;;
+            2) minor=$((minor+1)); patch=0 ;;
+            1) patch=$((patch+1)) ;;
+          esac
+          version="$major.$minor.$patch"
+          tag="v$version"
+          git rev-parse "$tag" >/dev/null 2>&1 && { echo "Tag $tag exists"; exit 1; }
+          printf '%s\n' "$messages" | awk 'NF && !/^#(patch|minor|major)([[:space:]]|$)/ { sub(/^[[:space:]]+/, ""); print "- " $0 }' | awk '!seen[$0]++' > assets/release-notes.md
+          [ -s assets/release-notes.md ] || echo '- Исправления и улучшения' > assets/release-notes.md
+          sed -i -E "s/^version = \"[0-9]+\.[0-9]+\.[0-9]+\"/version = \"$version\"/" Cargo.toml
+          cargo generate-lockfile
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add Cargo.toml Cargo.lock assets/release-notes.md
+          git commit -m "chore(release): $tag [skip ci]"
+          git tag "$tag"
+          git push origin HEAD:main "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"

@@ -209,6 +209,7 @@ pub enum Key {
     MenuAbout,
     AboutDesc,
     AboutVersion,
+    AboutChanges,
     AboutStack,
     AboutStackValue,
     AboutFormats,

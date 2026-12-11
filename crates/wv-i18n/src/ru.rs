@@ -132,6 +132,7 @@ pub(crate) fn text(key: Key) -> &'static str {
             "Текстовый редактор уровня MS Word на чистом Rust: страницы, стили, таблицы, рисунки, сноски, примечания."
         }
         Key::AboutVersion => "Версия",
+        Key::AboutChanges => "Изменения",
         Key::AboutStack => "Технологии",
         Key::AboutStackValue => "Rust, GPUI, cosmic-text",
         Key::AboutFormats => "Форматы",

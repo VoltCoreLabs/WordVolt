@@ -152,8 +152,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
-          notes="docs/releases/${tag#v}.md"
-          [ -f "$notes" ] || notes=docs/releases/default.md
+          notes=assets/release-notes.md
+          [ -s "$notes" ] || notes=docs/releases/default.md
           flags=""
           [[ "$tag" == *-* ]] && flags="--prerelease"
           (cd dist && sha256sum * > SHA256SUMS.txt)
