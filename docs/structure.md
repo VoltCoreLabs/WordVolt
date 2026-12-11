@@ -115,7 +115,7 @@ crates/wv-ui/src/
 ├─ app.rs                 инициализация, глобальное состояние
 ├─ editor/clip.rs        копирование/вставка с форматированием (ClipFragment)
 ├─ spell.rs               глобальное состояние орфографии (SpellGlobal); window/spell.rs — загрузка, переключатель, «в словарь»
-├─ window/                main_window.rs, titlebar.rs, status_bar.rs
+├─ window/                main_window.rs, titlebar.rs, status_bar.rs, update_check.rs
 ├─ editor/
 │  ├─ mod.rs
 │  ├─ editor_view.rs      корневой вид редактора

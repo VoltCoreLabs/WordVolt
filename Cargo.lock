@@ -8114,6 +8114,8 @@ dependencies = [
 name = "wv-ui"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "futures",
  "gpui-kit",
  "notify",
  "rfd",

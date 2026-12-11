@@ -44,6 +44,7 @@ mod tab_menu;
 mod tab_strip;
 mod table_picker;
 mod titlebar;
+mod update_check;
 mod widgets;
 mod widgets_page;
 
